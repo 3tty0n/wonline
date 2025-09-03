@@ -8,7 +8,6 @@
     <h1>Wasm オンライン実行アプリケーション</h1>
   </center>
 
-
   <div class="main stack">
     <p>本アプリケーションは、東京都立大学 電子情報工学科 情報システム実験 I の補助教材として作成されました。</p>
 
@@ -16,11 +15,11 @@
 
       <label for="file">ローカルの WASM</label>
       <div class="actions">
-        <input id="file" type="file" accept=".wasm">
-        <button class="secondary" id="load-file">Load and execute from File (.wasm ファイル読込 & 実行)</button>
+        <input id="file" type="file" accept=".wat,.wast,.wasm,text/plain,application/wasm">
+        <button class="secondary" id="load-file">Compile &amp; Run from File (.wat/.wasm)</button>
       </div>
 
-      <div id="drop">Drop .wasm here</div>
+      <div id="drop">Drop .wat or .wasm here</div>
 
       <div class="help">実行結果：</div>
       <pre id="log"></pre>
@@ -31,34 +30,8 @@
     <p>&copy; 2025 Yusuke Izawa. All rights reserved.</p>
   </footer>
 
-  <script type="module">
-    const logEl = document.getElementById('log');
-    const log = (...xs) => { console.log(...xs); logEl.textContent += xs.join(' ') + '\n'; };
-
-    const imports = { env: { print: (x) => log(x >>> 0) } };
-
-    async function runWasmFromFile(file) {
-        const buf = await file.arrayBuffer();
-        const { instance } = await WebAssembly.instantiate(buf, imports);
-
-        // 実行前にログをクリア
-        document.getElementById('log').textContent = "";
-
-        instance.exports.main();
-    }
-
-    // ファイルボタン
-    document.getElementById('load-file').addEventListener('click', () => {
-        const file = document.getElementById('file').files?.[0];
-        if (!file) return console.log('ファイルを選択してください');
-        runWasmFromFile(file).catch(err => log('Error:', err));
-    });
-
-    // 便利: クエリパラメータ ?wasm=... でも読み込み可
-    const params = new URLSearchParams(location.search);
-    const q = params.get('wasm');
-    if (q) runWasmFromUrl(q).catch(err => log('Error:', err));
-  </script>
+  <script src="https://unpkg.com/wabt@1.0.36/index.js"></script>
+  <script type="module" src="./script.js"></script>
 
   <style>
 
